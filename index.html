@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <title>Quelv Bill — MVP</title>
+  <style>
+    :root { --bg:#f7f9fc; --card:#fff; --ink:#0f172a; --muted:#64748b; --blue:#1d4ed8; --teal:#0d9488; --line:#e2e8f0; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink)}
+    header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+    .brand{font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+    .brand-logo{width:28px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+    .pill{font-size:12px;padding:4px 8px;border-radius:999px;background:#ecfeff;color:var(--teal);font-weight:600}
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:720px;margin:0 auto}
+    nav button{padding:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;cursor:pointer}
+    nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+    .row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px}
+    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+    .btn{padding:10px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-soft{background:#f1f5f9;color:var(--ink)}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .bill-item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}
+    .muted{color:var(--muted);font-size:13px}
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="Quelv" class="brand-logo" onerror="this.style.display='none'" />
+      <span>QUELV <span class="muted">/ Bill</span></span>
+    </div>
+    <span id="netStatus" class="pill">Local-First</span>
+  </header>
+
+  <nav>
+    <button data-tab="new" class="active">New Bill</button>
+    <button data-tab="saved">Saved Bills</button>
+    <button data-tab="close">Day Close</button>
+  </nav>
+
+  <main>
+    <section id="tab-new" class="card">
+      <div class="row" style="grid-template-columns:1fr 1fr">
+        <input id="custName" placeholder="Customer / Counter Note (optional)" />
+        <select id="payMode">
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+          <option value="Credit">Credit</option>
+        </select>
+      </div>
+      <div id="items"></div>
+      <div class="actions">
+        <button class="btn btn-soft" id="addRow">+ Add Item</button>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">
+          <input type="checkbox" id="taxToggle" style="width:auto" /> +5% Tax
+        </label>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="muted">Total Amount</div>
+          <div id="grandTotal" style="font-size:22px;font-weight:700">₹0.00</div>
+        </div>
+        <button class="btn btn-primary" id="saveBill">Save & Lock</button>
+      </div>
+    </section>
+
+    <section id="tab-saved" class="card hide">
+      <input id="searchBox" placeholder="Search Ref ID or customer..." style="margin-bottom:10px" />
+      <div id="billList"></div>
+    </section>
+
+    <section id="tab-close" class="card hide">
+      <div id="closeSummary" class="muted">No bills saved yet.</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="exportCsv">Export CSV Backup</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DB_NAME = 'quelv_bill_db', STORE = 'bills';
+    let bills = [];
+
+    function openDB() {
+      return new Promise((res) => {
+        if (!('indexedDB' in window)) return res(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'ref' });
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+      });
+    }
+
+    async function loadBills() {
+      const db = await openDB();
+      if (db) {
+        const tx = db.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).getAll();
+        bills = await new Promise(r => { req.onsuccess = () => r(req.result || []); });
+      } else {
+        bills = JSON.parse(localStorage.getItem('quelv_bills_fallback') || '[]');
+      }
+      bills.sort((a,b) => b.ts - a.ts);
+      renderSaved(); renderClose();
+    }
+
+    async function persistBill(bill) {
+      const db = await openDB();
+      if (db) {
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(bill);
+      }
+      const next = [bill, ...bills.filter(x => x.ref !== bill.ref)];
+      localStorage.setItem('quelv_bills_fallback', JSON.stringify(next));
+      bills = next;
+    }
+
+    const itemsEl = document.getElementById('items');
+    function addItemRow(name='', qty=1, rate=0) {
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.innerHTML = `
+        <input placeholder="Item name" value="${name}" class="i-name" />
+        <input type="number" min="1" value="${qty}" class="i-qty" />
+        <input type="number" min="0" step="0.01" value="${rate}" class="i-rate" />
+        <button class="btn btn-soft i-del" title="Remove">✕</button>`;
+      div.querySelectorAll('input').forEach(i => i.addEventListener('input', calcTotal));
+      div.querySelector('.i-del').onclick = () => { div.remove(); calcTotal(); };
+      itemsEl.appendChild(div);
+      calcTotal();
+    }
+
+    function calcTotal() {
+      let sub = 0;
+      itemsEl.querySelectorAll('.row').forEach(r => {
+        const q = parseFloat(r.querySelector('.i-qty').value) || 0;
+        const p = parseFloat(r.querySelector('.i-rate').value) || 0;
+        sub += q * p;
+      });
+      const taxed = document.getElementById('taxToggle').checked ? sub * 1.05 : sub;
+      document.getElementById('grandTotal').textContent = '₹' + taxed.toFixed(2);
+      return { sub, taxed };
+    }
+
+    document.getElementById('addRow').onclick = () => addItemRow();
+    document.getElementById('taxToggle').onchange = calcTotal;
+
+    document.getElementById('saveBill').onclick = async () => {
+      const rows = [...itemsEl.querySelectorAll('.row')].map(r => ({
+        name: r.querySelector('.i-name').value.trim() || 'Item',
+        qty: parseFloat(r.querySelector('.i-qty').value) || 0,
+        rate: parseFloat(r.querySelector('.i-rate').value) || 0
+      })).filter(x => x.qty > 0 && x.rate >= 0);
+      if (!rows.length) return alert('Add at least one item.');
+      const { taxed } = calcTotal();
+      const now = new Date();
+      const ref = 'QLV-BILL-' + now.toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(1000+Math.random()*9000));
+      const bill = {
+        ref, ts: Date.now(), date: now.toLocaleString(),
+        customer: document.getElementById('custName').value.trim() || 'Walk-in',
+        mode: document.getElementById('payMode').value,
+        total: Number(taxed.toFixed(2)), rows
+      };
+      await persistBill(bill);
+      itemsEl.innerHTML = ''; addItemRow();
+      document.getElementById('custName').value = '';
+      renderSaved(); renderClose();
+      alert('Saved: ' + ref);
+    };
+
+    function renderSaved() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+      const list = bills.filter(b => b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q));
+      document.getElementById('billList').innerHTML = list.length ? list.map(b => `
+        <div class="bill-item">
+          <div>
+            <div><strong>${b.ref}</strong> · <span class="muted">${b.mode}</span></div>
+            <div class="muted">${b.customer} · ${b.date}</div>
+          </div>
+          <div style="text-align:right">
+            <div><strong>₹${b.total.toFixed(2)}</strong></div>
+            <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="copyReceipt('${b.ref}')">Copy Proof</button>
+          </div>
+        </div>`).join('') : '<div class="muted">No matching bills.</div>';
+    }
+
+    window.copyReceipt = (ref) => {
+      const b = bills.find(x => x.ref === ref);
+      if (!b) return;
+      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nMode: ${b.mode}\nTotal: ₹${b.total.toFixed(2)}`;
+      navigator.clipboard?.writeText(txt);
+      alert('Receipt proof copied.');
+    };
+
+    function renderClose() {
+      const sums = { UPI:0, Cash:0, Credit:0 };
+      bills.forEach(b => { sums[b.mode] = (sums[b.mode] || 0) + b.total; });
+      const total = Object.values(sums).reduce((a,c)=>a+c,0);
+      document.getElementById('closeSummary').innerHTML =
+        `Bills: <strong>${bills.length}</strong> · Total: <strong>₹${total.toFixed(2)}</strong><br/>` +
+        `UPI: ₹${sums.UPI.toFixed(2)} | Cash: ₹${sums.Cash.toFixed(2)} | Credit: ₹${sums.Credit.toFixed(2)}`;
+    }
+
+    document.getElementById('searchBox').oninput = renderSaved;
+    document.getElementById('exportCsv').onclick = () => {
+      const header = 'ref,date,customer,mode,total\n';
+      const rows = bills.map(b => `${b.ref},"${b.date}","${b.customer}",${b.mode},${b.total}`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quelv-bill-day-close.csv';
+      a.click();
+    };
+
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['new','saved','close'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hide', t !== btn.dataset.tab));
+      };
+    });
+
+    const syncNet = () => {
+      const el = document.getElementById('netStatus');
+      el.textContent = navigator.onLine ? 'Online · Local-First' : 'Offline · Saved Local';
+    };
+    window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
+    syncNet(); addItemRow(); loadBills();
+  </script>
+</body>
+</html>
