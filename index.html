@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#1D4ED8" />
+  <link rel="manifest" href="manifest.json" />
   <title>Quelv Bill — MVP</title>
   <style>
     :root { --bg:#f7f9fc; --card:#fff; --ink:#0f172a; --muted:#64748b; --blue:#1d4ed8; --teal:#0d9488; --line:#e2e8f0; }
@@ -233,6 +234,12 @@
     };
     window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
     syncNet(); addItemRow(); loadBills();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
