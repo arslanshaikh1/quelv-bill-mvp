@@ -22,7 +22,7 @@
     .meta-row{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-bottom:12px}
     .col-heads{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:var(--muted)}
     .row{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
-    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0;background:#fff}
+    input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0;background:#fff}
     .btn{padding:10px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
     .btn-primary{background:var(--blue);color:#fff}
     .btn-soft{background:#f1f5f9;color:var(--ink)}
@@ -37,6 +37,10 @@
       .meta-row{grid-template-columns:1fr}
       .col-heads,.row{grid-template-columns:1.6fr .8fr .95fr auto;gap:6px}
       input,select{padding:9px 8px;font-size:13px}
+    }
+    @media print {
+      header,nav,#tab-new,#tab-close,#searchBox,#filterMode,#udharBanner,.no-print{display:none!important}
+      .card{border:0;padding:0}
     }
   </style>
 </head>
@@ -97,6 +101,7 @@
           <option value="UPI">UPI</option>
           <option value="Cash">Cash</option>
         </select>
+        <button class="btn btn-soft no-print" onclick="window.print()">Print List</button>
       </div>
       <div id="udharBanner" class="muted" style="margin-bottom:8px"></div>
       <div id="billList"></div>
@@ -107,6 +112,17 @@
       <div class="actions">
         <button class="btn btn-primary" id="exportCsv">Export CSV Backup</button>
         <button class="btn btn-soft" id="copyCsv">Copy CSV Text</button>
+        <label class="btn btn-soft" style="cursor:pointer">
+          Import CSV File
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" />
+        </label>
+      </div>
+      <div style="margin-top:12px">
+        <div class="muted" style="margin-bottom:6px">Offline Restore (Paste CSV text if file viewer won't open):</div>
+        <textarea id="csvPaste" rows="3" placeholder="ref,date,customer,mode,settled,total"></textarea>
+        <div class="actions">
+          <button class="btn btn-soft" id="restoreText">Restore CSV Text</button>
+        </div>
       </div>
     </section>
   </main>
@@ -240,19 +256,22 @@
           </div>
           <div style="text-align:right">
             <div><strong>₹${b.total.toFixed(2)}</strong></div>
-            <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
+            <div class="no-print" style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
               ${b.mode === 'Credit' && !b.settled ? `<button class="btn btn-warn" style="padding:4px 8px;font-size:12px" onclick="settleUdhar('${b.ref}')">Settle</button>` : ''}
-              <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="copyReceipt('${b.ref}')">Copy Proof</button>
+              <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="shareReceipt('${b.ref}')">Share / Copy</button>
             </div>
           </div>
         </div>`).join('') : '<div class="muted">No matching bills.</div>';
     }
 
-    window.copyReceipt = (ref) => {
+    window.shareReceipt = async (ref) => {
       const b = bills.find(x => x.ref === ref);
       if (!b) return;
       const status = b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode;
       const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nStatus: ${status}\nTotal: ₹${b.total.toFixed(2)}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: b.ref, text: txt }); return; } catch {}
+      }
       navigator.clipboard?.writeText(txt);
       alert('Receipt proof copied.');
     };
@@ -275,6 +294,46 @@
       return header + rows;
     }
 
+    function splitCsvLine(line) {
+      const out = []; let cur = ''; let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') q = !q;
+        else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    async function importCsvText(raw) {
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return alert('CSV empty hai.');
+      const start = lines[0].toLowerCase().startsWith('ref,') ? 1 : 0;
+      let count = 0;
+      for (let i = start; i < lines.length; i++) {
+        const [ref, date, customer, mode, settled, total] = splitCsvLine(lines[i]);
+        if (!ref) continue;
+        const cleanMode = ['UPI','Cash','Credit'].includes(mode) ? mode : 'Cash';
+        const isSettled = String(settled).toLowerCase() === 'true' || cleanMode !== 'Credit';
+        const bill = {
+          ref,
+          ts: Date.now() + i,
+          date: date || new Date().toLocaleString(),
+          customer: customer || 'Imported',
+          mode: cleanMode,
+          settled: isSettled,
+          total: Number(parseFloat(total) || 0),
+          rows: []
+        };
+        await persistBill(bill);
+        count++;
+      }
+      bills.sort((a,b) => b.ts - a.ts);
+      renderSaved(); renderClose();
+      alert(`Imported ${count} bills.`);
+    }
+
     document.getElementById('searchBox').oninput = renderSaved;
     document.getElementById('filterMode').onchange = renderSaved;
     document.getElementById('exportCsv').onclick = () => {
@@ -291,6 +350,16 @@
       } catch {
         alert('Clipboard blocked in offline mode.');
       }
+    };
+    document.getElementById('csvFile').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => importCsvText(String(r.result || ''));
+      r.readAsText(f);
+    };
+    document.getElementById('restoreText').onclick = () => {
+      importCsvText(document.getElementById('csvPaste').value || '');
     };
 
     document.querySelectorAll('nav button').forEach(btn => {
