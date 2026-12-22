@@ -240,12 +240,15 @@
         `Pending Udhar: <strong>${pendingUdhar.length}</strong> bills · <strong>₹${udharSum.toFixed(2)}</strong>`;
 
       const list = bills.filter(b => {
-        const matchText = b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q);
+        const rowsText = (b.rows || []).map(r => r.name).join(' ').toLowerCase();
+        const matchText = b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q) || rowsText.includes(q);
         const matchMode = f === 'ALL' || b.mode === f;
         return matchText && matchMode;
       });
 
-      document.getElementById('billList').innerHTML = list.length ? list.map(b => `
+      document.getElementById('billList').innerHTML = list.length ? list.map(b => {
+        const itemsSummary = (b.rows || []).map(r => `${r.name} x${r.qty}`).join(', ');
+        return `
         <div class="bill-item">
           <div>
             <div>
@@ -253,6 +256,7 @@
               <span class="tag ${b.mode === 'Credit' && !b.settled ? 'tag-udhar' : ''}">${b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode}</span>
             </div>
             <div class="muted">${b.customer} · ${b.date}</div>
+            <div class="muted">${itemsSummary || '—'}</div>
           </div>
           <div style="text-align:right">
             <div><strong>₹${b.total.toFixed(2)}</strong></div>
@@ -261,14 +265,16 @@
               <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="shareReceipt('${b.ref}')">Share / Copy</button>
             </div>
           </div>
-        </div>`).join('') : '<div class="muted">No matching bills.</div>';
+        </div>`;
+      }).join('') : '<div class="muted">No matching bills.</div>';
     }
 
     window.shareReceipt = async (ref) => {
       const b = bills.find(x => x.ref === ref);
       if (!b) return;
       const status = b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode;
-      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nStatus: ${status}\nTotal: ₹${b.total.toFixed(2)}`;
+      const itemsLine = (b.rows || []).map(r => `${r.name} x${r.qty}`).join(', ');
+      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nItems: ${itemsLine || '—'}\nStatus: ${status}\nTotal: ₹${b.total.toFixed(2)}`;
       if (navigator.share) {
         try { await navigator.share({ title: b.ref, text: txt }); return; } catch {}
       }
