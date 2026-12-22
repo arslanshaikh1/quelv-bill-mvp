@@ -19,8 +19,10 @@
     nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
     main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-    .row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px}
-    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+    .meta-row{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:12px}
+    .col-heads{display:grid;grid-template-columns:2fr .9fr 1fr auto;gap:8px;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--muted)}
+    .row{display:grid;grid-template-columns:2fr .9fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0}
     .btn{padding:10px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
     .btn-primary{background:var(--blue);color:#fff}
     .btn-soft{background:#f1f5f9;color:var(--ink)}
@@ -47,13 +49,19 @@
 
   <main>
     <section id="tab-new" class="card">
-      <div class="row" style="grid-template-columns:1fr 1fr">
-        <input id="custName" placeholder="Customer / Counter Note (optional)" />
+      <div class="meta-row">
+        <input id="custName" placeholder="Customer / Counter Note" />
         <select id="payMode">
           <option value="UPI">UPI</option>
           <option value="Cash">Cash</option>
           <option value="Credit">Credit</option>
         </select>
+      </div>
+      <div class="col-heads">
+        <span>Item</span>
+        <span>Qty</span>
+        <span>Rate (₹)</span>
+        <span></span>
       </div>
       <div id="items"></div>
       <div class="actions">
@@ -81,6 +89,7 @@
       <div id="closeSummary" class="muted">No bills saved yet.</div>
       <div class="actions">
         <button class="btn btn-primary" id="exportCsv">Export CSV Backup</button>
+        <button class="btn btn-soft" id="copyCsv">Copy CSV Text</button>
       </div>
     </section>
   </main>
@@ -129,8 +138,8 @@
       div.className = 'row';
       div.innerHTML = `
         <input placeholder="Item name" value="${name}" class="i-name" />
-        <input type="number" min="1" value="${qty}" class="i-qty" />
-        <input type="number" min="0" step="0.01" value="${rate}" class="i-rate" />
+        <input type="number" min="1" value="${qty}" class="i-qty" aria-label="Qty" />
+        <input type="number" min="0" step="0.01" value="${rate}" class="i-rate" aria-label="Rate" />
         <button class="btn btn-soft i-del" title="Remove">✕</button>`;
       div.querySelectorAll('input').forEach(i => i.addEventListener('input', calcTotal));
       div.querySelector('.i-del').onclick = () => { div.remove(); calcTotal(); };
@@ -209,15 +218,27 @@
         `UPI: ₹${sums.UPI.toFixed(2)} | Cash: ₹${sums.Cash.toFixed(2)} | Credit: ₹${sums.Credit.toFixed(2)}`;
     }
 
-    document.getElementById('searchBox').oninput = renderSaved;
-    document.getElementById('exportCsv').onclick = () => {
+    function buildCsv() {
       const header = 'ref,date,customer,mode,total\n';
       const rows = bills.map(b => `${b.ref},"${b.date}","${b.customer}",${b.mode},${b.total}`).join('\n');
-      const blob = new Blob([header + rows], { type: 'text/csv' });
+      return header + rows;
+    }
+
+    document.getElementById('searchBox').oninput = renderSaved;
+    document.getElementById('exportCsv').onclick = () => {
+      const blob = new Blob([buildCsv()], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'quelv-bill-day-close.csv';
       a.click();
+    };
+    document.getElementById('copyCsv').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(buildCsv());
+        alert('CSV text copied.');
+      } catch {
+        alert('Clipboard blocked in offline mode.');
+      }
     };
 
     document.querySelectorAll('nav button').forEach(btn => {
