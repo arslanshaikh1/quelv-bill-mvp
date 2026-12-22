@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <title>Quelv Bill — MVP</title>
   <style>
-    :root { --bg:#f7f9fc; --card:#fff; --ink:#0f172a; --muted:#64748b; --blue:#1d4ed8; --teal:#0d9488; --line:#e2e8f0; }
+    :root { --bg:#f7f9fc; --card:#fff; --ink:#0f172a; --muted:#64748b; --blue:#1d4ed8; --teal:#0d9488; --amber:#b45309; --line:#e2e8f0; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:var(--bg);color:var(--ink)}
     header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
@@ -19,17 +19,25 @@
     nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
     main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
     .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-    .meta-row{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-bottom:12px}
-    .col-heads{display:grid;grid-template-columns:2fr .9fr 1fr auto;gap:8px;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--muted)}
-    .row{display:grid;grid-template-columns:2fr .9fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
-    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0}
+    .meta-row{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-bottom:12px}
+    .col-heads{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+    input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0;background:#fff}
     .btn{padding:10px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
     .btn-primary{background:var(--blue);color:#fff}
     .btn-soft{background:#f1f5f9;color:var(--ink)}
+    .btn-warn{background:#fef3c7;color:var(--amber)}
     .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .bill-item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}
+    .tag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600;background:#f1f5f9;color:var(--ink)}
+    .tag-udhar{background:#fef3c7;color:var(--amber)}
     .muted{color:var(--muted);font-size:13px}
     .hide{display:none}
+    @media (max-width:420px){
+      .meta-row{grid-template-columns:1fr}
+      .col-heads,.row{grid-template-columns:1.6fr .8fr .95fr auto;gap:6px}
+      input,select{padding:9px 8px;font-size:13px}
+    }
   </style>
 </head>
 <body>
@@ -54,7 +62,7 @@
         <select id="payMode">
           <option value="UPI">UPI</option>
           <option value="Cash">Cash</option>
-          <option value="Credit">Credit</option>
+          <option value="Credit">Credit (Udhar)</option>
         </select>
       </div>
       <div class="col-heads">
@@ -81,7 +89,16 @@
     </section>
 
     <section id="tab-saved" class="card hide">
-      <input id="searchBox" placeholder="Search Ref ID or customer..." style="margin-bottom:10px" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <input id="searchBox" placeholder="Search Ref ID or customer..." style="flex:1;min-width:180px" />
+        <select id="filterMode" style="width:auto">
+          <option value="ALL">All</option>
+          <option value="Credit">Udhar Only</option>
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+      <div id="udharBanner" class="muted" style="margin-bottom:8px"></div>
       <div id="billList"></div>
     </section>
 
@@ -172,10 +189,12 @@
       const { taxed } = calcTotal();
       const now = new Date();
       const ref = 'QLV-BILL-' + now.toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(1000+Math.random()*9000));
+      const mode = document.getElementById('payMode').value;
       const bill = {
         ref, ts: Date.now(), date: now.toLocaleString(),
         customer: document.getElementById('custName').value.trim() || 'Walk-in',
-        mode: document.getElementById('payMode').value,
+        mode,
+        settled: mode !== 'Credit',
         total: Number(taxed.toFixed(2)), rows
       };
       await persistBill(bill);
@@ -185,18 +204,46 @@
       alert('Saved: ' + ref);
     };
 
+    window.settleUdhar = async (ref) => {
+      const b = bills.find(x => x.ref === ref);
+      if (!b) return;
+      const mode = prompt('Udhar kis mode mein settle hua? (Cash / UPI)', 'Cash');
+      if (!mode) return;
+      const cleanMode = mode.trim().toLowerCase() === 'upi' ? 'UPI' : 'Cash';
+      const updated = { ...b, mode: cleanMode, settled: true, settledAt: new Date().toLocaleString() };
+      await persistBill(updated);
+      renderSaved(); renderClose();
+    };
+
     function renderSaved() {
       const q = (document.getElementById('searchBox').value || '').toLowerCase();
-      const list = bills.filter(b => b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q));
+      const f = document.getElementById('filterMode').value;
+      const pendingUdhar = bills.filter(b => b.mode === 'Credit' && !b.settled);
+      const udharSum = pendingUdhar.reduce((a,b) => a + b.total, 0);
+      document.getElementById('udharBanner').innerHTML =
+        `Pending Udhar: <strong>${pendingUdhar.length}</strong> bills · <strong>₹${udharSum.toFixed(2)}</strong>`;
+
+      const list = bills.filter(b => {
+        const matchText = b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q);
+        const matchMode = f === 'ALL' || b.mode === f;
+        return matchText && matchMode;
+      });
+
       document.getElementById('billList').innerHTML = list.length ? list.map(b => `
         <div class="bill-item">
           <div>
-            <div><strong>${b.ref}</strong> · <span class="muted">${b.mode}</span></div>
+            <div>
+              <strong>${b.ref}</strong>
+              <span class="tag ${b.mode === 'Credit' && !b.settled ? 'tag-udhar' : ''}">${b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode}</span>
+            </div>
             <div class="muted">${b.customer} · ${b.date}</div>
           </div>
           <div style="text-align:right">
             <div><strong>₹${b.total.toFixed(2)}</strong></div>
-            <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="copyReceipt('${b.ref}')">Copy Proof</button>
+            <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
+              ${b.mode === 'Credit' && !b.settled ? `<button class="btn btn-warn" style="padding:4px 8px;font-size:12px" onclick="settleUdhar('${b.ref}')">Settle</button>` : ''}
+              <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="copyReceipt('${b.ref}')">Copy Proof</button>
+            </div>
           </div>
         </div>`).join('') : '<div class="muted">No matching bills.</div>';
     }
@@ -204,27 +251,32 @@
     window.copyReceipt = (ref) => {
       const b = bills.find(x => x.ref === ref);
       if (!b) return;
-      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nMode: ${b.mode}\nTotal: ₹${b.total.toFixed(2)}`;
+      const status = b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode;
+      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nStatus: ${status}\nTotal: ₹${b.total.toFixed(2)}`;
       navigator.clipboard?.writeText(txt);
       alert('Receipt proof copied.');
     };
 
     function renderClose() {
       const sums = { UPI:0, Cash:0, Credit:0 };
-      bills.forEach(b => { sums[b.mode] = (sums[b.mode] || 0) + b.total; });
+      bills.forEach(b => {
+        if (b.mode === 'Credit' && !b.settled) sums.Credit += b.total;
+        else sums[b.mode] = (sums[b.mode] || 0) + b.total;
+      });
       const total = Object.values(sums).reduce((a,c)=>a+c,0);
       document.getElementById('closeSummary').innerHTML =
         `Bills: <strong>${bills.length}</strong> · Total: <strong>₹${total.toFixed(2)}</strong><br/>` +
-        `UPI: ₹${sums.UPI.toFixed(2)} | Cash: ₹${sums.Cash.toFixed(2)} | Credit: ₹${sums.Credit.toFixed(2)}`;
+        `UPI: ₹${sums.UPI.toFixed(2)} | Cash: ₹${sums.Cash.toFixed(2)} | Udhar: ₹${sums.Credit.toFixed(2)}`;
     }
 
     function buildCsv() {
-      const header = 'ref,date,customer,mode,total\n';
-      const rows = bills.map(b => `${b.ref},"${b.date}","${b.customer}",${b.mode},${b.total}`).join('\n');
+      const header = 'ref,date,customer,mode,settled,total\n';
+      const rows = bills.map(b => `${b.ref},"${b.date}","${b.customer}",${b.mode},${Boolean(b.settled)},${b.total}`).join('\n');
       return header + rows;
     }
 
     document.getElementById('searchBox').oninput = renderSaved;
+    document.getElementById('filterMode').onchange = renderSaved;
     document.getElementById('exportCsv').onclick = () => {
       const blob = new Blob([buildCsv()], { type: 'text/csv' });
       const a = document.createElement('a');
