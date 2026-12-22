@@ -1,4 +1,4 @@
-const CACHE = 'quelv-bill-v3'
+const CACHE = 'quelv-bill-v4'
 const ASSETS = ['./', './index.html', './logo.png', './manifest.json'];
 
 self.addEventListener('install', (e) => {
