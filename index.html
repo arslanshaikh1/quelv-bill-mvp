@@ -5,42 +5,64 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#1D4ED8" />
   <link rel="manifest" href="manifest.json" />
-  <title>Quelv Bill — MVP</title>
+  <title>Quelv Bill</title>
   <style>
-    :root { --bg:#f7f9fc; --card:#fff; --ink:#0f172a; --muted:#64748b; --blue:#1d4ed8; --teal:#0d9488; --amber:#b45309; --line:#e2e8f0; }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    :root {
+      --bg:#f4f7fb; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+      --blue:#1d4ed8; --blue-soft:#eff6ff; --teal:#0d9488; --teal-soft:#f0fdfa;
+      --amber:#b45309; --amber-soft:#fffbeb; --green:#15803d; --line:#e2e8f0;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     body{margin:0;background:var(--bg);color:var(--ink)}
-    header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-    .brand{font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
-    .brand-logo{width:28px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line)}
-    .pill{font-size:12px;padding:4px 8px;border-radius:999px;background:#ecfeff;color:var(--teal);font-weight:600}
-    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:720px;margin:0 auto}
-    nav button{padding:10px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;cursor:pointer}
-    nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-    main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-    .meta-row{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-bottom:12px}
-    .col-heads{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:var(--muted)}
-    .row{display:grid;grid-template-columns:1.9fr .85fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
-    input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:0;background:#fff}
-    .btn{padding:10px 14px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+    header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+    .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:8px;font-size:15px}
+    .brand-logo{width:28px;height:28px;border-radius:7px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+    .header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .mode-select{padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;background:var(--blue-soft);color:var(--blue);cursor:pointer;width:auto}
+    .pill{font-size:11px;padding:5px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-weight:700;white-space:nowrap}
+    nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 0;max-width:780px;margin:0 auto}
+    nav button{padding:11px;border:1px solid var(--line);background:var(--card);border-radius:11px;font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+    nav button.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 12px rgba(29,78,216,.18)}
+    main{max-width:780px;margin:0 auto;padding:12px 16px 48px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+    .meta-row{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-bottom:12px}
+    .row-card{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fafcff}
+    .row-top{display:grid;grid-template-columns:1.8fr .75fr .95fr auto;gap:8px;align-items:center}
+    .row-extra{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+    .field-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;display:block}
+    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;min-width:0;background:#fff;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+    .btn{padding:9px 13px;border:0;border-radius:10px;font-weight:650;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
     .btn-primary{background:var(--blue);color:#fff}
+    .btn-wa{background:#16a34a;color:#fff}
     .btn-soft{background:#f1f5f9;color:var(--ink)}
-    .btn-warn{background:#fef3c7;color:var(--amber)}
+    .btn-warn{background:var(--amber-soft);color:var(--amber);border:1px solid #fde68a}
     .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .bill-item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px}
-    .tag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600;background:#f1f5f9;color:var(--ink)}
-    .tag-udhar{background:#fef3c7;color:var(--amber)}
-    .muted{color:var(--muted);font-size:13px}
-    .hide{display:none}
-    @media (max-width:420px){
-      .meta-row{grid-template-columns:1fr}
-      .col-heads,.row{grid-template-columns:1.6fr .8fr .95fr auto;gap:6px}
-      input,select{padding:9px 8px;font-size:13px}
+    .bill-item{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .bill-item:first-child{border-top:0;padding-top:4px}
+    .tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;background:#f1f5f9;color:var(--ink);display:inline-block}
+    .tag-credit{background:var(--amber-soft);color:var(--amber)}
+    .tag-mode{background:var(--blue-soft);color:var(--blue)}
+    .muted{color:var(--muted);font-size:12.5px}
+    .hide{display:none!important}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
+    .stat .val{font-size:16px;font-weight:800;margin-top:2px}
+    #printInvoice{display:none}
+    @media (max-width:560px){
+      .meta-row{grid-template-columns:1fr 1fr}
+      .meta-row input:first-child{grid-column:1 / -1}
+      .row-top{grid-template-columns:1.5fr .7fr .9fr auto;gap:6px}
+      .row-extra{grid-template-columns:1fr 1fr}
+      .summary-grid{grid-template-columns:repeat(2,1fr)}
     }
     @media print {
-      header,nav,#tab-new,#tab-close,#searchBox,#filterMode,#udharBanner,.no-print{display:none!important}
-      .card{border:0;padding:0}
+      header,nav,#tab-new,#tab-saved,#tab-close,.no-print{display:none!important}
+      body{background:#fff}
+      #printInvoice{display:block!important;max-width:720px;margin:0 auto;padding:16px}
+      #printInvoice table{width:100%;border-collapse:collapse;margin:12px 0}
+      #printInvoice th,#printInvoice td{border:1px solid #cbd5e1;padding:7px 8px;font-size:12.5px;text-align:left}
+      #printInvoice th{background:#f1f5f9}
     }
   </style>
 </head>
@@ -48,9 +70,17 @@
   <header>
     <div class="brand">
       <img src="logo.png" alt="Quelv" class="brand-logo" onerror="this.style.display='none'" />
-      <span>QUELV <span class="muted">/ Bill</span></span>
+      <span>QUELV <span class="muted" style="font-weight:500">/ Bill</span></span>
     </div>
-    <span id="netStatus" class="pill">Local-First</span>
+    <div class="header-right">
+      <select id="industryMode" class="mode-select" aria-label="Business Mode">
+        <option value="retail">Retail / General</option>
+        <option value="grocery">Grocery (Kirana)</option>
+        <option value="jewellery">Jewellery</option>
+        <option value="apparel">Apparel / Garments</option>
+      </select>
+      <span id="netStatus" class="pill">Local-First</span>
+    </div>
   </header>
 
   <nav>
@@ -62,53 +92,64 @@
   <main>
     <section id="tab-new" class="card">
       <div class="meta-row">
-        <input id="custName" placeholder="Customer / Counter Note" />
-        <select id="payMode">
-          <option value="UPI">UPI</option>
-          <option value="Cash">Cash</option>
-          <option value="Credit">Credit (Udhar)</option>
-        </select>
-      </div>
-      <div class="col-heads">
-        <span>Item</span>
-        <span>Qty</span>
-        <span>Rate (₹)</span>
-        <span></span>
-      </div>
-      <div id="items"></div>
-      <div class="actions">
-        <button class="btn btn-soft" id="addRow">+ Add Item</button>
-        <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto">
-          <input type="checkbox" id="taxToggle" style="width:auto" /> +5% Tax
-        </label>
-      </div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
-      <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
-          <div class="muted">Total Amount</div>
-          <div id="grandTotal" style="font-size:22px;font-weight:700">₹0.00</div>
+          <label class="field-lbl" for="custName">Customer / Counter Note</label>
+          <input id="custName" placeholder="Walk-in or customer name" />
         </div>
-        <button class="btn btn-primary" id="saveBill">Save & Lock</button>
+        <div>
+          <label class="field-lbl" for="custPhone">Phone (For WhatsApp)</label>
+          <input id="custPhone" type="tel" placeholder="Optional e.g. 9876543210" />
+        </div>
+        <div>
+          <label class="field-lbl" for="payMode">Payment Mode</label>
+          <select id="payMode">
+            <option value="UPI">UPI / Digital</option>
+            <option value="Cash">Cash</option>
+            <option value="Credit">Credit (Pending)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="items"></div>
+
+      <div class="actions" style="align-items:center">
+        <button class="btn btn-soft" id="addRow">+ Add Item</button>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:auto;cursor:pointer">
+          <input type="checkbox" id="taxToggle" style="width:auto" /> Apply Tax (%)
+        </label>
+        <input id="taxRate" type="number" min="0" max="50" step="0.1" value="5" style="width:68px;padding:6px 8px" aria-label="Tax percentage" />
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div class="muted" id="subTaxNote">Subtotal: ₹0.00</div>
+          <div id="grandTotal" style="font-size:24px;font-weight:800;letter-spacing:-.4px">₹0.00</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-soft" id="clearForm">Reset</button>
+          <button class="btn btn-primary" id="saveBill">Save & Lock Bill</button>
+        </div>
       </div>
     </section>
 
     <section id="tab-saved" class="card hide">
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <input id="searchBox" placeholder="Search Ref ID or customer..." style="flex:1;min-width:180px" />
+        <input id="searchBox" placeholder="Search Ref ID, customer, item..." style="flex:1;min-width:180px" />
         <select id="filterMode" style="width:auto">
-          <option value="ALL">All</option>
-          <option value="Credit">Udhar Only</option>
-          <option value="UPI">UPI</option>
+          <option value="ALL">All Bills</option>
+          <option value="Credit">Pending Credit</option>
+          <option value="UPI">UPI / Digital</option>
           <option value="Cash">Cash</option>
         </select>
-        <button class="btn btn-soft no-print" onclick="window.print()">Print List</button>
+        <button class="btn btn-soft no-print" id="printAllBtn">Print List</button>
       </div>
-      <div id="udharBanner" class="muted" style="margin-bottom:8px"></div>
+      <div id="creditBanner" class="muted" style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:var(--amber-soft);border:1px solid #fde68a;color:var(--amber)"></div>
       <div id="billList"></div>
     </section>
 
     <section id="tab-close" class="card hide">
-      <div id="closeSummary" class="muted">No bills saved yet.</div>
+      <div id="closeSummary"></div>
       <div class="actions">
         <button class="btn btn-primary" id="exportCsv">Export CSV Backup</button>
         <button class="btn btn-soft" id="copyCsv">Copy CSV Text</button>
@@ -117,9 +158,9 @@
           <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" />
         </label>
       </div>
-      <div style="margin-top:12px">
-        <div class="muted" style="margin-bottom:6px">Offline Restore (Paste CSV text if file viewer won't open):</div>
-        <textarea id="csvPaste" rows="3" placeholder="ref,date,customer,mode,settled,total"></textarea>
+      <div style="margin-top:14px">
+        <label class="field-lbl" for="csvPaste">Offline Restore (Paste CSV text if file picker fails)</label>
+        <textarea id="csvPaste" rows="3" placeholder="ref,date,business,customer,phone,mode,settled,total,items,items_json"></textarea>
         <div class="actions">
           <button class="btn btn-soft" id="restoreText">Restore CSV Text</button>
         </div>
@@ -127,9 +168,48 @@
     </section>
   </main>
 
+  <div id="printInvoice"></div>
+
   <script>
     const DB_NAME = 'quelv_bill_db', STORE = 'bills';
+    const MODE_KEY = 'quelv_business_mode';
     let bills = [];
+    let currentMode = localStorage.getItem(MODE_KEY) || 'retail';
+
+    const MODE_CONFIG = {
+      retail: {
+        label: 'Retail / General',
+        itemPlaceholder: 'Product / service name',
+        qtyLabel: 'Qty',
+        rateLabel: 'Rate (₹)',
+        units: ['pcs', 'box', 'pack', 'set', 'unit'],
+        categories: ['General', 'Electronics', 'Accessories', 'Home', 'Services']
+      },
+      grocery: {
+        label: 'Grocery (Kirana)',
+        itemPlaceholder: 'e.g. Rice, Almonds, Oil',
+        qtyLabel: 'Qty / Weight',
+        rateLabel: 'Rate / Unit (₹)',
+        units: ['kg', 'g', 'L', 'mL', 'pcs', 'pack', 'dozen'],
+        categories: ['Staples', 'Dry Fruits', 'Dairy', 'Spices', 'Beverages', 'Household']
+      },
+      jewellery: {
+        label: 'Jewellery',
+        itemPlaceholder: 'e.g. Gold Ring, Chain',
+        qtyLabel: 'Net Wt (g)',
+        rateLabel: 'Rate / g (₹)',
+        units: ['g', 'mg', 'pcs'],
+        purities: ['24K', '22K', '18K', '14K', '925 Silver', 'Platinum']
+      },
+      apparel: {
+        label: 'Apparel / Garments',
+        itemPlaceholder: 'e.g. Cotton Kurta, Shirt',
+        qtyLabel: 'Qty',
+        rateLabel: 'Rate (₹)',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'],
+        categories: ['Ethnic', 'Casual', 'Formal', 'Kids', 'Accessories']
+      }
+    };
 
     function openDB() {
       return new Promise((res) => {
@@ -165,16 +245,70 @@
       bills = next;
     }
 
+    const modeEl = document.getElementById('industryMode');
+    modeEl.value = currentMode;
+    modeEl.onchange = () => {
+      currentMode = modeEl.value;
+      localStorage.setItem(MODE_KEY, currentMode);
+      itemsEl.innerHTML = '';
+      addItemRow();
+      renderSaved();
+    };
+
     const itemsEl = document.getElementById('items');
-    function addItemRow(name='', qty=1, rate=0) {
+    function makeOptions(arr, selected) {
+      return arr.map(v => `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}</option>`).join('');
+    }
+
+    function addItemRow(data = {}) {
+      const cfg = MODE_CONFIG[currentMode] || MODE_CONFIG.retail;
       const div = document.createElement('div');
-      div.className = 'row';
+      div.className = 'row-card';
+
+      let extraHtml = '';
+      if (currentMode === 'grocery') {
+        extraHtml = `
+          <div><label class="field-lbl">Unit</label><select class="i-unit">${makeOptions(cfg.units, data.unit || 'kg')}</select></div>
+          <div><label class="field-lbl">Category</label><select class="i-cat">${makeOptions(cfg.categories, data.cat || 'Staples')}</select></div>
+          <div><label class="field-lbl">Brand / Note</label><input class="i-note" placeholder="Optional" value="${data.note || ''}" /></div>`;
+      } else if (currentMode === 'jewellery') {
+        extraHtml = `
+          <div><label class="field-lbl">Purity</label><select class="i-purity">${makeOptions(cfg.purities, data.purity || '22K')}</select></div>
+          <div><label class="field-lbl">Making Fee (₹)</label><input class="i-making" type="number" min="0" step="0.01" value="${data.making ?? 0}" /></div>
+          <div><label class="field-lbl">Gross Wt / Note</label><input class="i-note" placeholder="e.g. HUID / Gross" value="${data.note || ''}" /></div>`;
+      } else if (currentMode === 'apparel') {
+        extraHtml = `
+          <div><label class="field-lbl">Size</label><select class="i-size">${makeOptions(cfg.sizes, data.size || 'M')}</select></div>
+          <div><label class="field-lbl">Category</label><select class="i-cat">${makeOptions(cfg.categories, data.cat || 'Casual')}</select></div>
+          <div><label class="field-lbl">Color / Fit</label><input class="i-note" placeholder="e.g. Navy, Slim" value="${data.note || ''}" /></div>`;
+      } else {
+        extraHtml = `
+          <div><label class="field-lbl">Unit</label><select class="i-unit">${makeOptions(cfg.units, data.unit || 'pcs')}</select></div>
+          <div><label class="field-lbl">Category</label><select class="i-cat">${makeOptions(cfg.categories, data.cat || 'General')}</select></div>
+          <div><label class="field-lbl">Note</label><input class="i-note" placeholder="SKU / note" value="${data.note || ''}" /></div>`;
+      }
+
       div.innerHTML = `
-        <input placeholder="Item name" value="${name}" class="i-name" />
-        <input type="number" min="1" value="${qty}" class="i-qty" aria-label="Qty" />
-        <input type="number" min="0" step="0.01" value="${rate}" class="i-rate" aria-label="Rate" />
-        <button class="btn btn-soft i-del" title="Remove">✕</button>`;
-      div.querySelectorAll('input').forEach(i => i.addEventListener('input', calcTotal));
+        <div class="row-top">
+          <div>
+            <label class="field-lbl">Item</label>
+            <input class="i-name" placeholder="${cfg.itemPlaceholder}" value="${data.name || ''}" />
+          </div>
+          <div>
+            <label class="field-lbl">${cfg.qtyLabel}</label>
+            <input class="i-qty" type="number" min="0" step="0.01" value="${data.qty ?? 1}" />
+          </div>
+          <div>
+            <label class="field-lbl">${cfg.rateLabel}</label>
+            <input class="i-rate" type="number" min="0" step="0.01" value="${data.rate ?? 0}" />
+          </div>
+          <div style="padding-top:16px">
+            <button class="btn btn-soft i-del" title="Remove" style="padding:8px 10px">✕</button>
+          </div>
+        </div>
+        <div class="row-extra">${extraHtml}</div>`;
+
+      div.querySelectorAll('input,select').forEach(el => el.addEventListener('input', calcTotal));
       div.querySelector('.i-del').onclick = () => { div.remove(); calcTotal(); };
       itemsEl.appendChild(div);
       calcTotal();
@@ -182,105 +316,204 @@
 
     function calcTotal() {
       let sub = 0;
-      itemsEl.querySelectorAll('.row').forEach(r => {
+      itemsEl.querySelectorAll('.row-card').forEach(r => {
         const q = parseFloat(r.querySelector('.i-qty').value) || 0;
         const p = parseFloat(r.querySelector('.i-rate').value) || 0;
-        sub += q * p;
+        const making = parseFloat(r.querySelector('.i-making')?.value) || 0;
+        sub += (q * p) + making;
       });
-      const taxed = document.getElementById('taxToggle').checked ? sub * 1.05 : sub;
-      document.getElementById('grandTotal').textContent = '₹' + taxed.toFixed(2);
-      return { sub, taxed };
+      const applyTax = document.getElementById('taxToggle').checked;
+      const taxPct = applyTax ? (parseFloat(document.getElementById('taxRate').value) || 0) : 0;
+      const taxAmt = sub * (taxPct / 100);
+      const grand = sub + taxAmt;
+      document.getElementById('subTaxNote').textContent = applyTax
+        ? `Subtotal: ₹${sub.toFixed(2)} + ${taxPct}% Tax (₹${taxAmt.toFixed(2)})`
+        : `Subtotal: ₹${sub.toFixed(2)}`;
+      document.getElementById('grandTotal').textContent = '₹' + grand.toFixed(2);
+      return { sub, taxPct, taxAmt, grand };
+    }
+
+    function resetBillForm() {
+      itemsEl.innerHTML = '';
+      addItemRow();
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('taxToggle').checked = false;
+      calcTotal();
     }
 
     document.getElementById('addRow').onclick = () => addItemRow();
+    document.getElementById('clearForm').onclick = resetBillForm;
     document.getElementById('taxToggle').onchange = calcTotal;
+    document.getElementById('taxRate').oninput = calcTotal;
 
     document.getElementById('saveBill').onclick = async () => {
-      const rows = [...itemsEl.querySelectorAll('.row')].map(r => ({
-        name: r.querySelector('.i-name').value.trim() || 'Item',
-        qty: parseFloat(r.querySelector('.i-qty').value) || 0,
-        rate: parseFloat(r.querySelector('.i-rate').value) || 0
-      })).filter(x => x.qty > 0 && x.rate >= 0);
-      if (!rows.length) return alert('Add at least one item.');
-      const { taxed } = calcTotal();
+      const rows = [...itemsEl.querySelectorAll('.row-card')].map(r => {
+        const row = {
+          name: r.querySelector('.i-name').value.trim() || 'Item',
+          qty: parseFloat(r.querySelector('.i-qty').value) || 0,
+          rate: parseFloat(r.querySelector('.i-rate').value) || 0,
+          unit: r.querySelector('.i-unit')?.value || (currentMode === 'jewellery' ? 'g' : 'pcs'),
+          cat: r.querySelector('.i-cat')?.value || '',
+          purity: r.querySelector('.i-purity')?.value || '',
+          making: parseFloat(r.querySelector('.i-making')?.value) || 0,
+          size: r.querySelector('.i-size')?.value || '',
+          note: r.querySelector('.i-note')?.value.trim() || ''
+        };
+        row.lineTotal = Number(((row.qty * row.rate) + row.making).toFixed(2));
+        return row;
+      }).filter(x => x.qty > 0 && x.rate >= 0);
+
+      if (!rows.length) return alert('Please add at least one item with quantity.');
+      const { sub, taxPct, taxAmt, grand } = calcTotal();
       const now = new Date();
       const ref = 'QLV-BILL-' + now.toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(1000+Math.random()*9000));
       const mode = document.getElementById('payMode').value;
       const bill = {
         ref, ts: Date.now(), date: now.toLocaleString(),
+        businessMode: currentMode,
         customer: document.getElementById('custName').value.trim() || 'Walk-in',
+        phone: document.getElementById('custPhone').value.replace(/\D/g, ''),
         mode,
         settled: mode !== 'Credit',
-        total: Number(taxed.toFixed(2)), rows
+        subtotal: Number(sub.toFixed(2)),
+        taxPct, taxAmt: Number(taxAmt.toFixed(2)),
+        total: Number(grand.toFixed(2)),
+        rows
       };
       await persistBill(bill);
-      itemsEl.innerHTML = ''; addItemRow();
-      document.getElementById('custName').value = '';
+      resetBillForm();
       renderSaved(); renderClose();
-      alert('Saved: ' + ref);
+      alert('Saved & Locked: ' + ref);
     };
 
-    window.settleUdhar = async (ref) => {
+    function formatItemLine(r) {
+      const qtyTxt = `${r.qty}${r.unit && r.unit !== 'pcs' ? ' ' + r.unit : 'x'}`;
+      const tags = [r.purity, r.size, r.cat, r.note].filter(Boolean).join(' · ');
+      return `${r.name} (${qtyTxt}${tags ? ' · ' + tags : ''})`;
+    }
+
+    function buildReceiptText(b) {
+      const status = b.mode === 'Credit' && !b.settled ? 'Credit (Pending)' : b.mode;
+      const lines = (b.rows || []).map(r => `- ${formatItemLine(r)}: ₹${Number(r.lineTotal || (r.qty * r.rate)).toFixed(2)}`).join('\n');
+      return [
+        `*QUELV BILL RECEIPT*`,
+        `Ref: ${b.ref}`,
+        `Date: ${b.date}`,
+        `Customer: ${b.customer}`,
+        `Status: ${status}`,
+        ``,
+        lines || `- Items summary unavailable`,
+        ``,
+        b.taxPct ? `Tax (${b.taxPct}%): ₹${Number(b.taxAmt || 0).toFixed(2)}` : null,
+        `*Total: ₹${b.total.toFixed(2)}*`
+      ].filter(Boolean).join('\n');
+    }
+
+    window.settleCredit = async (ref) => {
       const b = bills.find(x => x.ref === ref);
       if (!b) return;
-      const mode = prompt('Udhar kis mode mein settle hua? (Cash / UPI)', 'Cash');
+      const mode = prompt('Settle pending credit via Cash or UPI?', 'Cash');
       if (!mode) return;
       const cleanMode = mode.trim().toLowerCase() === 'upi' ? 'UPI' : 'Cash';
-      const updated = { ...b, mode: cleanMode, settled: true, settledAt: new Date().toLocaleString() };
-      await persistBill(updated);
+      await persistBill({ ...b, mode: cleanMode, settled: true, settledAt: new Date().toLocaleString() });
       renderSaved(); renderClose();
+    };
+
+    window.shareWhatsApp = (ref) => {
+      const b = bills.find(x => x.ref === ref);
+      if (!b) return;
+      const txt = encodeURIComponent(buildReceiptText(b));
+      const phone = b.phone ? (b.phone.length === 10 ? '91' + b.phone : b.phone) : '';
+      window.open(`https://wa.me/${phone}?text=${txt}`, '_blank');
+    };
+
+    window.printBillPdf = (ref) => {
+      const b = bills.find(x => x.ref === ref);
+      if (!b) return;
+      const status = b.mode === 'Credit' && !b.settled ? 'Credit (Pending)' : b.mode;
+      const rowsHtml = (b.rows || []).map(r => `
+        <tr>
+          <td>${r.name} ${[r.purity, r.size, r.cat, r.note].filter(Boolean).map(t => `<span style="color:#64748b">(${t})</span>`).join(' ')}</td>
+          <td>${r.qty} ${r.unit || ''}</td>
+          <td>₹${Number(r.rate || 0).toFixed(2)}</td>
+          <td>${r.making ? '₹' + Number(r.making).toFixed(2) : '—'}</td>
+          <td>₹${Number(r.lineTotal || (r.qty * r.rate)).toFixed(2)}</td>
+        </tr>`).join('') || `<tr><td colspan="5">Imported bill summary</td></tr>`;
+
+      document.getElementById('printInvoice').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px">
+          <div>
+            <h2 style="margin:0">QUELV BILL</h2>
+            <div style="font-size:12px;color:#475569">${(MODE_CONFIG[b.businessMode] || MODE_CONFIG.retail).label}</div>
+          </div>
+          <div style="text-align:right;font-size:12.5px">
+            <strong>${b.ref}</strong><br/>${b.date}
+          </div>
+        </div>
+        <div style="margin:10px 0;font-size:13px">
+          <strong>Customer:</strong> ${b.customer} ${b.phone ? `· ${b.phone}` : ''} &nbsp;|&nbsp; <strong>Status:</strong> ${status}
+        </div>
+        <table>
+          <thead><tr><th>Item / Details</th><th>Qty / Wt</th><th>Rate</th><th>Making</th><th>Amount</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="text-align:right;font-size:14px">
+          ${b.taxPct ? `<div>Subtotal: ₹${Number(b.subtotal || b.total).toFixed(2)} | Tax (${b.taxPct}%): ₹${Number(b.taxAmt || 0).toFixed(2)}</div>` : ''}
+          <h3 style="margin:6px 0 0">Total: ₹${b.total.toFixed(2)}</h3>
+        </div>
+        <div style="margin-top:20px;font-size:11px;color:#64748b;text-align:center">Generated offline with Quelv Bill · Save as PDF to share on WhatsApp</div>`;
+      window.print();
+    };
+
+    window.copyReceipt = async (ref) => {
+      const b = bills.find(x => x.ref === ref);
+      if (!b) return;
+      try { await navigator.clipboard.writeText(buildReceiptText(b)); alert('Receipt copied.'); }
+      catch { alert('Clipboard blocked.'); }
     };
 
     function renderSaved() {
       const q = (document.getElementById('searchBox').value || '').toLowerCase();
       const f = document.getElementById('filterMode').value;
-      const pendingUdhar = bills.filter(b => b.mode === 'Credit' && !b.settled);
-      const udharSum = pendingUdhar.reduce((a,b) => a + b.total, 0);
-      document.getElementById('udharBanner').innerHTML =
-        `Pending Udhar: <strong>${pendingUdhar.length}</strong> bills · <strong>₹${udharSum.toFixed(2)}</strong>`;
+      const pending = bills.filter(b => b.mode === 'Credit' && !b.settled);
+      const pendingSum = pending.reduce((a,b) => a + b.total, 0);
+      document.getElementById('creditBanner').innerHTML =
+        `Pending Credit: <strong>${pending.length}</strong> bills · <strong>₹${pendingSum.toFixed(2)}</strong>`;
 
       const list = bills.filter(b => {
-        const rowsText = (b.rows || []).map(r => r.name).join(' ').toLowerCase();
+        const rowsText = (b.rows || []).map(formatItemLine).join(' ').toLowerCase();
         const matchText = b.ref.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q) || rowsText.includes(q);
         const matchMode = f === 'ALL' || b.mode === f;
         return matchText && matchMode;
       });
 
       document.getElementById('billList').innerHTML = list.length ? list.map(b => {
-        const itemsSummary = (b.rows || []).map(r => `${r.name} x${r.qty}`).join(', ');
+        const itemsSummary = (b.rows || []).map(formatItemLine).join(', ');
+        const isPending = b.mode === 'Credit' && !b.settled;
         return `
         <div class="bill-item">
-          <div>
-            <div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <strong>${b.ref}</strong>
-              <span class="tag ${b.mode === 'Credit' && !b.settled ? 'tag-udhar' : ''}">${b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode}</span>
+              <span class="tag ${isPending ? 'tag-credit' : 'tag-mode'}">${isPending ? 'Pending Credit' : b.mode}</span>
+              ${b.businessMode ? `<span class="tag">${(MODE_CONFIG[b.businessMode] || MODE_CONFIG.retail).label}</span>` : ''}
             </div>
-            <div class="muted">${b.customer} · ${b.date}</div>
-            <div class="muted">${itemsSummary || '—'}</div>
+            <div class="muted" style="margin-top:2px">${b.customer}${b.phone ? ' · ' + b.phone : ''} · ${b.date}</div>
+            <div class="muted" style="margin-top:3px;color:#334155">${itemsSummary || '—'}</div>
           </div>
           <div style="text-align:right">
-            <div><strong>₹${b.total.toFixed(2)}</strong></div>
-            <div class="no-print" style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap">
-              ${b.mode === 'Credit' && !b.settled ? `<button class="btn btn-warn" style="padding:4px 8px;font-size:12px" onclick="settleUdhar('${b.ref}')">Settle</button>` : ''}
-              <button class="btn btn-soft" style="padding:4px 8px;font-size:12px" onclick="shareReceipt('${b.ref}')">Share / Copy</button>
+            <div style="font-size:16px;font-weight:800">₹${b.total.toFixed(2)}</div>
+            <div class="no-print" style="display:flex;gap:4px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap">
+              ${isPending ? `<button class="btn btn-warn" style="padding:5px 8px;font-size:11.5px" onclick="settleCredit('${b.ref}')">Settle</button>` : ''}
+              <button class="btn btn-wa" style="padding:5px 8px;font-size:11.5px" onclick="shareWhatsApp('${b.ref}')">WhatsApp</button>
+              <button class="btn btn-soft" style="padding:5px 8px;font-size:11.5px" onclick="printBillPdf('${b.ref}')">PDF / Print</button>
+              <button class="btn btn-soft" style="padding:5px 8px;font-size:11.5px" onclick="copyReceipt('${b.ref}')">Copy</button>
             </div>
           </div>
         </div>`;
-      }).join('') : '<div class="muted">No matching bills.</div>';
+      }).join('') : '<div class="muted">No matching bills found.</div>';
     }
-
-    window.shareReceipt = async (ref) => {
-      const b = bills.find(x => x.ref === ref);
-      if (!b) return;
-      const status = b.mode === 'Credit' && !b.settled ? 'Udhar Pending' : b.mode;
-      const itemsLine = (b.rows || []).map(r => `${r.name} x${r.qty}`).join(', ');
-      const txt = `QUELV BILL PROOF\nRef: ${b.ref}\nCustomer: ${b.customer}\nItems: ${itemsLine || '—'}\nStatus: ${status}\nTotal: ₹${b.total.toFixed(2)}`;
-      if (navigator.share) {
-        try { await navigator.share({ title: b.ref, text: txt }); return; } catch {}
-      }
-      navigator.clipboard?.writeText(txt);
-      alert('Receipt proof copied.');
-    };
 
     function renderClose() {
       const sums = { UPI:0, Cash:0, Credit:0 };
@@ -288,15 +521,30 @@
         if (b.mode === 'Credit' && !b.settled) sums.Credit += b.total;
         else sums[b.mode] = (sums[b.mode] || 0) + b.total;
       });
-      const total = Object.values(sums).reduce((a,c)=>a+c,0);
-      document.getElementById('closeSummary').innerHTML =
-        `Bills: <strong>${bills.length}</strong> · Total: <strong>₹${total.toFixed(2)}</strong><br/>` +
-        `UPI: ₹${sums.UPI.toFixed(2)} | Cash: ₹${sums.Cash.toFixed(2)} | Udhar: ₹${sums.Credit.toFixed(2)}`;
+      const total = sums.UPI + sums.Cash + sums.Credit;
+      document.getElementById('closeSummary').innerHTML = `
+        <div class="summary-grid">
+          <div class="stat"><div class="muted">Total (${bills.length} bills)</div><div class="val">₹${total.toFixed(2)}</div></div>
+          <div class="stat"><div class="muted">UPI / Digital</div><div class="val">₹${sums.UPI.toFixed(2)}</div></div>
+          <div class="stat"><div class="muted">Cash</div><div class="val">₹${sums.Cash.toFixed(2)}</div></div>
+          <div class="stat"><div class="muted">Pending Credit</div><div class="val" style="color:var(--amber)">₹${sums.Credit.toFixed(2)}</div></div>
+        </div>`;
+    }
+
+    function csvEsc(v) {
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
     }
 
     function buildCsv() {
-      const header = 'ref,date,customer,mode,settled,total\n';
-      const rows = bills.map(b => `${b.ref},"${b.date}","${b.customer}",${b.mode},${Boolean(b.settled)},${b.total}`).join('\n');
+      const header = 'ref,date,business,customer,phone,mode,settled,total,items,items_json\n';
+      const rows = bills.map(b => {
+        const itemsStr = (b.rows || []).map(formatItemLine).join(' | ');
+        const itemsJson = JSON.stringify(b.rows || []);
+        return [
+          b.ref, b.date, b.businessMode || 'retail', b.customer,
+          b.phone || '', b.mode, Boolean(b.settled), b.total, itemsStr, itemsJson
+        ].map(csvEsc).join(',');
+      }).join('\n');
       return header + rows;
     }
 
@@ -304,7 +552,8 @@
       const out = []; let cur = ''; let q = false;
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
-        if (ch === '"') q = !q;
+        if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') q = !q;
         else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
         else cur += ch;
       }
@@ -312,50 +561,99 @@
       return out;
     }
 
+    function parseImportedRows(itemsText, itemsJsonRaw, total) {
+      if (itemsJsonRaw) {
+        try {
+          const parsed = JSON.parse(itemsJsonRaw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed.map(r => ({
+              name: String(r.name || 'Item'),
+              qty: Number(r.qty) || 1,
+              rate: Number(r.rate) || 0,
+              unit: String(r.unit || ''),
+              cat: String(r.cat || ''),
+              purity: String(r.purity || ''),
+              making: Number(r.making) || 0,
+              size: String(r.size || ''),
+              note: String(r.note || ''),
+              lineTotal: Number(r.lineTotal ?? ((Number(r.qty) || 1) * (Number(r.rate) || 0) + (Number(r.making) || 0)))
+            }));
+          }
+        } catch {}
+      }
+      if (itemsText) {
+        return [{ name: itemsText, qty: 1, rate: Number(total) || 0, unit: '', lineTotal: Number(total) || 0 }];
+      }
+      return [];
+    }
+
     async function importCsvText(raw) {
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return alert('CSV empty hai.');
+      if (!lines.length) return alert('CSV is empty.');
       const start = lines[0].toLowerCase().startsWith('ref,') ? 1 : 0;
-      let count = 0;
+      const existingRefs = new Set(bills.map(x => x.ref));
+
+      let imported = 0;
+      let skipped = 0;
+
       for (let i = start; i < lines.length; i++) {
-        const [ref, date, customer, mode, settled, total] = splitCsvLine(lines[i]);
+        const cols = splitCsvLine(lines[i]);
+        const ref = (cols[0] || '').trim();
         if (!ref) continue;
-        const cleanMode = ['UPI','Cash','Credit'].includes(mode) ? mode : 'Cash';
-        const isSettled = String(settled).toLowerCase() === 'true' || cleanMode !== 'Credit';
+
+        if (existingRefs.has(ref)) {
+          skipped++;
+          continue;
+        }
+
+        const isV6 = cols.length >= 8;
+        const modeVal = isV6 ? cols[5] : cols[3];
+        const cleanMode = ['UPI','Cash','Credit'].includes(modeVal) ? modeVal : 'Cash';
+        const settledVal = isV6 ? cols[6] : cols[4];
+        const isSettled = String(settledVal).toLowerCase() === 'true' || cleanMode !== 'Credit';
+        const totalNum = Number(parseFloat(isV6 ? cols[7] : cols[5]) || 0);
+        const itemsText = isV6 ? (cols[8] || '') : '';
+        const itemsJsonRaw = cols.length >= 10 ? cols[9] : '';
+
         const bill = {
           ref,
           ts: Date.now() + i,
-          date: date || new Date().toLocaleString(),
-          customer: customer || 'Imported',
+          date: cols[1] || new Date().toLocaleString(),
+          businessMode: isV6 ? (cols[2] || 'retail') : 'retail',
+          customer: isV6 ? (cols[3] || 'Imported') : (cols[2] || 'Imported'),
+          phone: isV6 ? (cols[4] || '') : '',
           mode: cleanMode,
           settled: isSettled,
-          total: Number(parseFloat(total) || 0),
-          rows: []
+          total: totalNum,
+          rows: parseImportedRows(itemsText, itemsJsonRaw, totalNum)
         };
+
         await persistBill(bill);
-        count++;
+        existingRefs.add(ref);
+        imported++;
       }
+
       bills.sort((a,b) => b.ts - a.ts);
       renderSaved(); renderClose();
-      alert(`Imported ${count} bills.`);
+      alert(`Imported ${imported} bill(s)${skipped ? `, skipped ${skipped} duplicate ref(s)` : ''}.`);
     }
 
+    document.getElementById('printAllBtn').onclick = () => {
+      document.getElementById('printInvoice').innerHTML = `<h2>Quelv Bill — Saved List</h2>` + document.getElementById('billList').innerHTML;
+      window.print();
+    };
     document.getElementById('searchBox').oninput = renderSaved;
     document.getElementById('filterMode').onchange = renderSaved;
     document.getElementById('exportCsv').onclick = () => {
       const blob = new Blob([buildCsv()], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'quelv-bill-day-close.csv';
+      a.download = 'quelv-bill-backup.csv';
       a.click();
     };
     document.getElementById('copyCsv').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(buildCsv());
-        alert('CSV text copied.');
-      } catch {
-        alert('Clipboard blocked in offline mode.');
-      }
+      try { await navigator.clipboard.writeText(buildCsv()); alert('CSV copied.'); }
+      catch { alert('Clipboard blocked offline.'); }
     };
     document.getElementById('csvFile').onchange = (e) => {
       const f = e.target.files?.[0];
@@ -364,9 +662,7 @@
       r.onload = () => importCsvText(String(r.result || ''));
       r.readAsText(f);
     };
-    document.getElementById('restoreText').onclick = () => {
-      importCsvText(document.getElementById('csvPaste').value || '');
-    };
+    document.getElementById('restoreText').onclick = () => importCsvText(document.getElementById('csvPaste').value || '');
 
     document.querySelectorAll('nav button').forEach(btn => {
       btn.onclick = () => {
@@ -377,16 +673,13 @@
     });
 
     const syncNet = () => {
-      const el = document.getElementById('netStatus');
-      el.textContent = navigator.onLine ? 'Online · Local-First' : 'Offline · Saved Local';
+      document.getElementById('netStatus').textContent = navigator.onLine ? 'Online · Local-First' : 'Offline · Saved Local';
     };
     window.addEventListener('online', syncNet); window.addEventListener('offline', syncNet);
     syncNet(); addItemRow(); loadBills();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
   </script>
 </body>
